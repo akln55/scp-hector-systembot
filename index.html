@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Site Hector • Bot Paneli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { brand: '#5865F2' } } } }
+  </script>
+</head>
+<body class="bg-[#111214] text-gray-100 font-sans antialiased flex min-h-screen">
+  <aside class="w-64 bg-[#1e1f22] border-r border-white/5 flex flex-col shrink-0">
+    <div class="p-6 border-b border-white/5 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-brand flex items-center justify-center font-bold text-lg">SH</div>
+      <div class="overflow-hidden">
+        <h1 class="font-bold text-sm truncate" id="sidebar-name">Site Hector</h1>
+        <span class="text-xs text-emerald-400">● Bulut Panel</span>
+      </div>
+    </div>
+    <nav class="p-4 space-y-1 flex-1">
+      <button onclick="showTab('overview')" id="tab-overview" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium bg-brand/20 text-brand">Genel Bakış</button>
+      <button onclick="showTab('settings')" id="tab-settings" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white">Bot Ayarları</button>
+      <button onclick="showTab('cogs')" id="tab-cogs" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white">Modüller (Cogs)</button>
+      <button onclick="showTab('commands')" id="tab-commands" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white">Özel Komutlar</button>
+    </nav>
+    <div class="p-4 border-t border-white/5 text-xs text-gray-500">SCP Site Hector • GitHub Pages</div>
+  </aside>
+
+  <main class="flex-1 p-8 max-w-5xl">
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium z-50">Kaydedildi!</div>
+
+    <section id="view-overview" class="space-y-6">
+      <h2 class="text-2xl font-bold">Genel Bakış</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[#1e1f22] p-5 rounded-2xl border border-white/5"><div class="text-xs text-gray-400 uppercase">Prefix</div><div class="text-3xl font-bold mt-2 text-brand" id="stat-prefix">!</div></div>
+        <div class="bg-[#1e1f22] p-5 rounded-2xl border border-white/5"><div class="text-xs text-gray-400 uppercase">Açık Modüller</div><div class="text-3xl font-bold mt-2 text-emerald-400" id="stat-cogs">0</div></div>
+        <div class="bg-[#1e1f22] p-5 rounded-2xl border border-white/5"><div class="text-xs text-gray-400 uppercase">Özel Komutlar</div><div class="text-3xl font-bold mt-2 text-amber-400" id="stat-cmds">0</div></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden space-y-6">
+      <h2 class="text-2xl font-bold">Bot Ayarları</h2>
+      <div class="bg-[#1e1f22] p-6 rounded-2xl border border-white/5 space-y-4">
+        <input id="inp-name" type="text" placeholder="Bot Adı" class="w-full bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+        <input id="inp-prefix" type="text" placeholder="Prefix" class="w-full bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <select id="inp-status-type" class="bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+            <option value="playing">Oynuyor</option><option value="watching">İzliyor</option><option value="listening">Dinliyor</option>
+          </select>
+          <input id="inp-status-text" type="text" placeholder="Durum Mesajı" class="md:col-span-2 bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <button onclick="saveSettings()" class="bg-brand hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold">Kaydet ve Bota Gönder</button>
+      </div>
+    </section>
+
+    <section id="view-cogs" class="hidden space-y-6">
+      <h2 class="text-2xl font-bold">Modüller (Cogs)</h2>
+      <div id="cogs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="view-commands" class="hidden space-y-6">
+      <h2 class="text-2xl font-bold">Özel Komutlar</h2>
+      <div class="bg-[#1e1f22] p-6 rounded-2xl border border-white/5 space-y-3">
+        <input id="cmd-name" type="text" placeholder="Komut adı" class="w-full bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+        <input id="cmd-resp" type="text" placeholder="Cevap..." class="w-full bg-[#111214] border border-white/10 rounded-xl px-4 py-2.5 text-sm">
+        <button onclick="addCommand()" class="bg-brand text-white px-5 py-2 rounded-xl text-sm font-semibold">+ Ekle</button>
+      </div>
+      <div id="cmds-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <script>
+    // ====== JSONBIN AYARLARI (Kendi bilgilerini gir) ======
+    const BIN_ID = "BURAYA_BIN_ID_YAZ";
+    const MASTER_KEY = "BURAYA_X_MASTER_KEY_YAZ";
+    const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    // =====================================================
+
+    let state = {
+      bot_name: "SCP Site Hector SYSTEM®",
+      prefix: "!",
+      status_type: "playing",
+      status_text: "SCP: Site Hector",
+      cogs: { mod: true, cleanup: true, modlog: true, downloader: true },
+      custom_commands: [{ name: "durum", response: "Site Hector sistemleri aktif." }]
+    };
+
+    function showToast(m='Kaydedildi! Bot 5 sn içinde uygulayacak.'){
+      const t=document.getElementById('toast');
+      t.textContent=m; t.classList.remove('hidden');
+      setTimeout(()=>t.classList.add('hidden'), 2500);
+    }
+
+    function showTab(n){
+      ['overview','settings','cogs','commands'].forEach(t=>{
+        document.getElementById('view-'+t).classList.toggle('hidden', t!==n);
+        document.getElementById('tab-'+t).className = t===n
+          ? 'nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium bg-brand/20 text-brand'
+          : 'nav-btn w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white';
+      });
+    }
+
+    async function fetchState(){
+      try {
+        const r = await fetch(`${API_URL}/latest`, { headers: { "X-Master-Key": MASTER_KEY } });
+        const d = await r.json();
+        if (d.record) state = Object.assign(state, d.record);
+      } catch(e) { console.error("Veri çekme hatası:", e); }
+      render();
+    }
+
+    async function pushState(){
+      try {
+        await fetch(API_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': MASTER_KEY },
+          body: JSON.stringify(state)
+        });
+        render();
+        showToast();
+      } catch(e) { showToast("Hata: Kaydedilemedi!"); }
+    }
+
+    function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+    function render(){
+      document.getElementById('sidebar-name').textContent = state.bot_name;
+      document.getElementById('stat-prefix').textContent = state.prefix;
+      document.getElementById('stat-cogs').textContent = Object.values(state.cogs || {}).filter(Boolean).length;
+      document.getElementById('stat-cmds').textContent = (state.custom_commands || []).length;
+      document.getElementById('inp-name').value = state.bot_name;
+      document.getElementById('inp-prefix').value = state.prefix;
+      document.getElementById('inp-status-type').value = state.status_type;
+      document.getElementById('inp-status-text').value = state.status_text;
+
+      const g = document.getElementById('cogs-grid'); g.innerHTML = '';
+      Object.entries(state.cogs || {}).forEach(([k,v]) => {
+        g.innerHTML += `<div class="bg-[#1e1f22] p-5 rounded-2xl border border-white/5 flex items-center justify-between"><span class="font-semibold capitalize">${esc(k)}</span><button onclick="toggleCog('${esc(k)}')" class="w-12 h-6 rounded-full transition relative ${v?'bg-brand':'bg-gray-700'}"><span class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition ${v?'translate-x-6':''}"></span></button></div>`;
+      });
+
+      const c = document.getElementById('cmds-list'); c.innerHTML = '';
+      (state.custom_commands || []).forEach((cmd,i) => {
+        c.innerHTML += `<div class="bg-[#1e1f22] p-4 rounded-xl border border-white/5 flex items-center justify-between"><div><div class="font-mono text-sm text-brand">${esc(state.prefix+cmd.name)}</div><div class="text-sm text-gray-300">${esc(cmd.response)}</div></div><button onclick="delCmd(${i})" class="text-xs text-rose-400">Sil</button></div>`;
+      });
+    }
+
+    function saveSettings(){
+      state.bot_name = document.getElementById('inp-name').value.trim() || state.bot_name;
+      state.prefix = document.getElementById('inp-prefix').value.trim() || '!';
+      state.status_type = document.getElementById('inp-status-type').value;
+      state.status_text = document.getElementById('inp-status-text').value.trim();
+      pushState();
+    }
+    function toggleCog(k){ state.cogs[k] = !state.cogs[k]; pushState(); }
+    function addCommand(){
+      const n = document.getElementById('cmd-name').value.trim().toLowerCase();
+      const r = document.getElementById('cmd-resp').value.trim();
+      if(!n || !r) return;
+      state.custom_commands.push({name:n, response:r});
+      document.getElementById('cmd-name').value=''; document.getElementById('cmd-resp').value='';
+      pushState();
+    }
+    function delCmd(i){ state.custom_commands.splice(i,1); pushState(); }
+    fetchState();
+  </script>
+</body>
+</html>
